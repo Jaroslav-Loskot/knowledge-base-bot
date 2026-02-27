@@ -1,0 +1,90 @@
+services:
+  bot_cs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file: .env.cs-bot
+    environment:
+      HEALTH_PORT: "${CS_HEALTH_PORT:-8080}"   # port INSIDE the container
+    networks:
+      - default
+      - app_net
+    ports:
+      - "${CS_HOST_PORT:-18080}:${CS_HEALTH_PORT:-8080}"  # host:container
+    volumes:
+      - ./logs/cs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os, urllib.request; p=os.getenv('HEALTH_PORT','8080'); urllib.request.urlopen(f'http://localhost:{p}/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  bot_hr:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file: .env.hr-bot
+    environment:
+      HEALTH_PORT: "${HR_HEALTH_PORT:-8080}"   # port INSIDE the container
+    networks:
+      - default
+      - app_net
+    ports:
+      - "${HR_HOST_PORT:-18081}:${HR_HEALTH_PORT:-8080}"  # host:container
+    volumes:
+      - ./logs/hr:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os, urllib.request; p=os.getenv('HEALTH_PORT','8080'); urllib.request.urlopen(f'http://localhost:{p}/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  bot_cffc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file: .env.cffc-bot
+    environment:
+      HEALTH_PORT: "${CFFC_HEALTH_PORT:-8080}"   # port INSIDE the container
+    networks:
+      - default
+      - app_net
+    ports:
+      - "${CFFC_HOST_PORT:-18082}:${CFFC_HEALTH_PORT:-8080}"  # host:container
+    volumes:
+      - ./logs/cffc:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os, urllib.request; p=os.getenv('HEALTH_PORT','8080'); urllib.request.urlopen(f'http://localhost:{p}/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+
+
+networks:
+  app_net:
+    external: true

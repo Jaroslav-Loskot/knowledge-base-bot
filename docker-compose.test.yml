@@ -1,0 +1,33 @@
+services:
+  bot_test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file: .env
+    environment:
+      HEALTH_PORT: "${TEST_HEALTH_PORT:-8080}"   # port INSIDE the container
+    networks:
+      - default
+      - app_net
+    ports:
+      - "${TEST_HOST_PORT:-18080}:${TEST_HEALTH_PORT:-8080}"  # host:container
+    volumes:
+      - ./logs/cs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os, urllib.request; p=os.getenv('HEALTH_PORT','8080'); urllib.request.urlopen(f'http://localhost:{p}/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+
+networks:
+  app_net:
+    external: true
